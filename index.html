@@ -17,7 +17,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Trifusion Technologies - Monitores</title>
+    <title>Trifusion Technologies - UPS</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         :root {
@@ -433,7 +433,7 @@
 <body>
     <header>
         <div class="logo-title">
-            <h1>Trifusion Technologies - Monitores</h1>
+            <h1>Trifusion Technologies - UPS</h1>
         </div>
         <div class="header-contact">
             📍 Santo Domingo<br>
@@ -443,7 +443,7 @@
 
     <div class="toolbar">
         <div class="panel">
-            <div class="panel-title">Buscar monitores</div>
+            <div class="panel-title">Buscar UPS</div>
             <input id="buscadorProductos" type="text" placeholder="Escribe el modelo o características...">
         </div>
         <div class="panel">
@@ -455,7 +455,7 @@
 
     <div class="catalogo-wrapper">
         <div id="catalogo" class="catalogo"></div>
-        <div id="mensajeVacio" style="display:none;">No se encontraron monitores.</div>
+        <div id="mensajeVacio" style="display:none;">No se encontraron UPS.</div>
     </div>
 
     <div id="loginModal" class="login-modal">
@@ -476,13 +476,13 @@
     <div id="imageModal" class="image-modal">
         <div class="image-modal-content">
             <button class="close-modal">&times;</button>
-            <img id="modalImage" class="image-modal-img" src="" alt="Imagen del monitor">
+            <img id="modalImage" class="image-modal-img" src="" alt="Imagen del UPS">
         </div>
     </div>
 
     <footer>
         <p>Trifusion Technologies © 2026 - Todos los derechos reservados</p>
-        <p style="margin-top: 8px; font-size: 0.85rem; opacity: 0.7;">Catálogo de monitores actualizado en tiempo real</p>
+        <p style="margin-top: 8px; font-size: 0.85rem; opacity: 0.7;">Catálogo de UPS actualizado en tiempo real</p>
     </footer>
 
     <!-- Firebase SDK - SIN ESPACIOS EN URLs -->
@@ -510,9 +510,9 @@
         const auth = firebase.auth();
         const db = firebase.firestore();
         
-        // ✅ CONFIGURACIÓN CORREGIDA - MONITORES
-        const SHEET_ID = "1dJ6IGB75oVPaWcWrQjzwjrCeZEmXwlw7";
-        const GID = "1636359945"; // ID de la hoja de monitores
+        // ✅ CONFIGURACIÓN CORREGIDA - UPS
+        const SHEET_ID = "1bnyTbEHd170zPEDs9UexYEvLylR5h4n7";
+        const GID = "1503332310"; // ID de la hoja de UPS
         // 🔥 URL CORREGIDA: SIN ESPACIOS, SINTAXIS VÁLIDA
         const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`;
         const cont = document.getElementById("catalogo");
@@ -537,7 +537,7 @@
             return txt.replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim();
         }
 
-        // ✅ GENERAR HUELLA ESTABLE DEL PRODUCTO (para monitores)
+        // ✅ GENERAR HUELLA ESTABLE DEL PRODUCTO (para UPS)
         function generarHuella(nombre) {
             return nombre
                 .toLowerCase()
@@ -548,7 +548,7 @@
                 .trim();
         }
 
-        // ✅ DETECTAR CATEGORÍAS DE MONITORES (CORREGIDO PARA TU HOJA)
+        // ✅ DETECTAR CATEGORÍAS DE UPS
         function esCategoria(row) {
             const texto = (row[0] || "").trim().toUpperCase();
             // Verificar que NO tenga precio en la columna G (índice 6)
@@ -557,20 +557,19 @@
             // Si tiene precio, NO es categoría
             if (precio && precio.startsWith("RD$")) return false;
             
-            // Categorías válidas en tu Sheet de monitores
-            return texto.includes("MONITOR SAMSUNG") || 
-                   texto.includes("MONITOR MSI") || 
-                   texto.includes("MONITOR AOC") || 
-                   texto.includes("MONITOR HP");
+            // Categorías válidas en tu Sheet de UPS
+            return texto.includes("UPS APC") || 
+                   texto.includes("UPS FORZA") || 
+                   texto.includes("UPS") && texto.length < 20;
         }
 
         // =========================
-        // CARGA DE HUELLAS DESDE FIRESTORE (colección "monitores")
+        // CARGA DE HUELLAS DESDE FIRESTORE (colección "ups")
         // =========================
         async function precargarHuellas() {
             try {
-                // Usamos colección "monitores" para no mezclar con productos principales
-                const snapshot = await db.collection("monitores").get();
+                // Usamos colección "ups" para no mezclar con otros productos
+                const snapshot = await db.collection("ups").get();
                 mapaHuellas = {};
                 snapshot.forEach(doc => {
                     const data = doc.data();
@@ -582,9 +581,9 @@
                         };
                     }
                 });
-                console.log(`✅ ${Object.keys(mapaHuellas).length} huellas de monitores cargadas`);
+                console.log(`✅ ${Object.keys(mapaHuellas).length} huellas de UPS cargadas`);
             } catch (error) {
-                console.error("⚠️ Error cargando huellas de monitores:", error);
+                console.error("⚠️ Error cargando huellas de UPS:", error);
                 // No detenemos la carga del catálogo si falla Firestore
             }
         }
@@ -653,16 +652,16 @@
         });
 
         // =========================
-        // CARGAR CATÁLOGO DE MONITORES
+        // CARGAR CATÁLOGO DE UPS
         // =========================
         async function cargarCatalogo() {
             try {
-                cont.innerHTML = '<div style="text-align:center;padding:40px;color:var(--accent);font-size:1.2rem">Cargando monitores...</div>';
+                cont.innerHTML = '<div style="text-align:center;padding:40px;color:var(--accent);font-size:1.2rem">Cargando UPS...</div>';
                 
                 // Cargar huellas de Firestore PRIMERO
                 await precargarHuellas();
                 
-                // Cargar CSV de monitores
+                // Cargar CSV de UPS
                 const resp = await fetch(CSV_URL);
                 if (!resp.ok) throw new Error(`Error al cargar: ${resp.status}`);
                 
@@ -676,7 +675,7 @@
                     },
                     error: (err) => {
                         console.error("Error parsing CSV:", err);
-                        cont.innerHTML = `<div id="mensajeVacio" style="grid-column:1/-1;text-align:center;padding:40px;color:var(--danger)">❌ Error al procesar el catálogo de monitores</div>`;
+                        cont.innerHTML = `<div id="mensajeVacio" style="grid-column:1/-1;text-align:center;padding:40px;color:var(--danger)">❌ Error al procesar el catálogo de UPS</div>`;
                     }
                 });
             } catch (error) {
@@ -740,7 +739,7 @@
                 if (esAdmin) {
                     htmlProducto += `
                         <div class="admin-section">
-                            <h4>📸 Imagen del Monitor</h4>
+                            <h4>📸 Imagen del UPS</h4>
                             <input type="text" class="admin-input image-url" placeholder="Pega URL de imagen" value="${imageUrl}">
                             <div class="admin-actions">
                                 <button class="btn btn-save-img save-image" data-huella="${huella}" data-nombre="${nombreLimpio}">💾 Guardar</button>
@@ -781,14 +780,14 @@
                             const existe = mapaHuellas[huellaActual];
                             
                             try {
-                                // Usamos la colección "monitores" para no mezclar con productos
+                                // Usamos la colección "ups" para no mezclar con productos
                                 if (existe?.id) {
-                                    await db.collection("monitores").doc(existe.id).update({
+                                    await db.collection("ups").doc(existe.id).update({
                                         imageUrl: url,
                                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                                     });
                                 } else {
-                                    await db.collection("monitores").add({
+                                    await db.collection("ups").add({
                                         huella: huellaActual,
                                         imageUrl: url,
                                         nombreOriginal: nombreProducto,
@@ -819,7 +818,7 @@
                             
                             try {
                                 // Solo eliminamos el campo imageUrl, NO el documento
-                                await db.collection("monitores").doc(existe.id).update({
+                                await db.collection("ups").doc(existe.id).update({
                                     imageUrl: firebase.firestore.FieldValue.delete(),
                                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                                 });
@@ -842,7 +841,7 @@
             // Mostrar mensaje si no hay productos
             mensajeVacio.style.display = productosMostrados === 0 ? "block" : "none";
             if (productosMostrados === 0 && cont.children.length === 0) {
-                cont.innerHTML = `<div id="mensajeVacio">No se encontraron monitores.</div>`;
+                cont.innerHTML = `<div id="mensajeVacio">No se encontraron UPS.</div>`;
             }
         }
 
@@ -862,21 +861,7 @@
 
 
               <script>
-                                 function esCategoria(row) {
-       const texto = (row[0] || "").trim().toUpperCase();
-       const precio = (row[6] || "").trim();
-       
-       // Si tiene precio, NO es categoría
-       if (precio && precio.startsWith("RD$")) return false;
-       
-       // Categorías válidas en tu Sheet de monitores
-       return texto.includes("MONITOR SAMSUNG") || 
-              texto.includes("MONITOR MSI") || 
-              texto.includes("MONITOR AOC") || 
-              texto.includes("MONITOR HP");
-   }
-   
-match /monitores/{monitorId} {
+                              match /ups/{upsId} {
   allow read: if true;  // Público puede ver
   allow write: if request.auth != null;  // Solo admin puede editar
 }
